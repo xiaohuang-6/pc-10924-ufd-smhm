@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "PC-10924: Stellar mass and halo mass in isolated ultra-faint dwarf galaxies"
+message: "If you use this analysis or verification suite, please cite it as below."
+type: software
+authors:
+  - family-names: Huang
+    given-names: Xiao
+    affiliation: "Duke University"
+    orcid: "https://orcid.org/0000-0002-8680-7029"
+license: Apache-2.0
+date-released: "2026-12-26"
+keywords:
+  - ultra-faint dwarfs
+  - stellar-to-halo mass relation
+  - reionization
+  - dynamical mass estimators
+  - abundance matching

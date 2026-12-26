@@ -1,0 +1,32 @@
+{
+  "complete": false,
+  "ended": "2026-12-26T22:17:59Z",
+  "events": 192,
+  "events_with_time": 192,
+  "format": "pc-trace/1",
+  "harness": "Antigravity",
+  "kind": "session",
+  "models": [
+    "Google Antigravity agent (inherited default model configuration)"
+  ],
+  "omitted": [
+    "internal reasoning (thinking blocks)",
+    "system prompts and scheduler notifications",
+    "long written file bodies and long tool outputs truncated to 700 chars",
+    "verbatim third-party LaTeX manuscript excerpts beyond compact diagnostic snippets",
+    "local filesystem paths, username, hostname, compute-node IDs, allocation name, and session IDs redacted"
+  ],
+  "problem": "PC-10924",
+  "removed": {
+    "redacted_token_and_path_matches": 445
+  },
+  "sources": [
+    {
+      "name": "primary_agent_transcript.jsonl",
+      "records": 161,
+      "sha256": "494e8c2a6b6b2110a096834663badfbf7e398e1ca45b27767107337f4e981ecc"
+    }
+  ],
+  "started": "2026-12-26T22:02:25Z",
+  "unreadable_lines": 0
+}

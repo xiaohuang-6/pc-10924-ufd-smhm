@@ -1,0 +1,63 @@
+PC-10924 VERIFICATION REPORT (partial result)
+==============================================
+[THEOREM 1: JEANS / VIRIAL / TIDAL / NFW / LYRA BINDING]
+  Plummer r_3/R_e (Arb 80-dps)      : 1.2247448714 (rad=2.11e-81)
+  Plummer r_1/2/R_e (Arb 80-dps)    : 1.3047660265 (4/3 err=+0.02189)
+  Plummer r_3/r_1/2                 : 0.9386701114
+  Wolf+10 3*r_1/2/R_e coeff         : 3.914298 (4.0 err=+0.02189)
+  Wolf+10 const-beta pinch residual : 0
+  Errani+18 mu_gamma(1.8) gamma=1   : 2.70000000 (Sym-Arb diff=0.00e+00)
+  Errani+18 mu_gamma(1.8) gamma=2   : 3.00000000 (Sym-Arb diff=0.00e+00)
+  Errani+18 tidal bias x=0.1 cusp   : +0.9720 dex
+  Errani+18 tidal bias x=0.01 cusp  : +1.7667 dex
+  NFW M200c/Mvir (1e9, WMAP7)       : 0.88423 (-0.05343 dex)
+  LYRA z=20 M=10^5.5 c=5 f_rat      : 27.2159x (N_SN_true=0.6629 vs 0.04)
+
+[THEOREM 2: ABUNDANCE MATCHING / EDDINGTON / MALMQUIST / SCATTER GROWTH]
+  AM convolution residual           : 0
+  Bayes inverse log residual        : 0
+  Eddington shift (sig=0.5,1.0,2.0) : -0.1295, -0.5181, -2.0723 dex
+  SMF boost (sig=0.5,1.0,2.0)       : 1.144x, 1.711x, 8.561x
+  Malmquist bias u=0.0 (50% det)    : +0.7979*sig, sig_obs/sig=0.6028
+  Growth sig_dm for DL 0.23->0.547  : 0.2820 dex
+
+[THEOREM 3: FISHER IDENTIFIABILITY & MCMC DEGENERACY]
+  SMF null-vector symbolic residual : 0
+  SMF Fisher min/max eigenvalue     : 4.581e-17
+  N_UFD for CRLB(sig)<=0.10 (sm=0)  : 15
+  N_UFD for CRLB(sig)<=0.10 (sm=.2) : 32
+  N_UFD for CRLB(sig)<=0.10 (sm=.3) : 60
+  MCMC SMF-only corr(b9, sigma)     : -0.8901 (std_sig=0.5648)
+  MCMC SMF+40   corr(b9, sigma)     : -0.3612 (std_sig=0.0984, maxRhat=1.0015)
+
+[CROSS-SIMULATION SYNTHESIS AT M_200c = 10^9 M_sun (z=0 ISOLATED)]
+  LYRA25 strong (M>=8.5, n=13)     : b9=4.9327 +/- 0.2151, a=3.373, sig=0.6423, logM50=8.430
+  LYRA25 weak   (M>=8.5, n=14)     : b9=5.3503 +/- 0.0793, a=1.192, sig=0.2379, logM50=7.016
+  LYRA25 Tobit strong/weak alpha,s  : (3.509, 0.993) / (1.165, 0.319)
+  EDGE1 z=0 (n=14)                  : b9=4.7951 +/- 0.1613, a=2.357, sig=0.3021
+  EDGE2 RHD z=0 (n=18)              : b9=4.4711 +/- 0.2456, a=3.141, sig=0.4791
+  EDGE2-EDGE1 paired (<2e9 / >=2e9) : -0.1342 / +0.0848 dex
+  RIGEL26 z=0 (n= 8)                 : med=4.4370, std=0.6541, range=2.0032 dex, R2(M_re)=0.7978
+  FIRE-2 W19hr M200c (n= 9)         : b9=3.9674 +/- 0.1988, a=2.003, sig=0.5806
+  Jeon+17 M200c (n= 6)               : b9=4.1713 +/- 0.1626, a=2.713, sig=0.1732
+  GEAR18 M200c conv (n=27)          : b9=6.0379 +/- 0.1292, a=2.272, sig=0.6236
+  SIRIUS26 (t=1.2 Gyr, EXCLUDED)    : n=8, med=5.5570, std=0.7521, range=1.7570 dex
+  DL meta (all 8 runs)              : mu=4.8277 +/- 0.2487, tau_sys=0.6791 dex, I2=95.00%, Q=140.09 (p=0.000e+00)
+  DL meta (5 indep high-res core)   : mu=4.4555 +/- 0.1858, tau_sys=0.3581 dex, I2=75.02%, Q=16.01 (p=3.004e-03)
+  Core within-suite sigma med/range : 0.5806 dex [0.1732, 0.6541]
+  DarkLight fid at 1e9 (Eq.1/Eq.2)  : log10M*=5.1400, sig=0.5470 dex
+  Moster13 / Behroozi13 / UM19 @1e9 : 4.2825 / 5.8425 / 4.6165
+
+[PRIMARY-SOURCE ERRATA AUDIT: 12/12 VERIFIED=True]
+  E1  [major   ] verified=True | arXiv:2511.21824 (Brown et al. 2025, LYRA UFDs), Sec. 4.2.2 Eqs.(3)-(5)
+  E2  [moderate] verified=True | arXiv:2511.21824 (Brown et al. 2025), Sec. 4.1 Eq.(1)
+  E3  [moderate] verified=True | arXiv:2511.21824 (Brown et al. 2025), Sec. 4.1 prose & Fig. 6 caption
+  E4  [minor   ] verified=True | arXiv:2511.21824 (Brown et al. 2025), Sec. 4.1
+  E5  [moderate] verified=True | arXiv:2511.21824 (Brown et al. 2025), Appendix A Tables A1-A2 & prose
+  E6  [moderate] verified=True | arXiv:2408.15214 (Kim et al. 2024/2026, DarkLight/EDGE), Sec. 4 Eq.(2), Table 1, Sec. 6
+  E7  [moderate] verified=True | arXiv:2509.20444 (Kado-Fong et al. 2025, SAGAbg III), Sec. 3.4 Eq.(4), Sec. 4.1-4.2, Table 2
+  E8  [moderate] verified=True | arXiv:2602.22206 (Lin et al. 2026, SIRIUS), Sec. 2.2 Eq.(1), Table 1, Table 3, Table 4
+  E9  [moderate] verified=True | arXiv:1801.06222 (Revaz & Jablonka 2018, GEAR), Table 1
+  E10 [minor   ] verified=True | arXiv:2101.05822 (Munshi et al. 2021, Marvel-ous & DC Justice League), Eq.(4) & Sec. 2.2
+  E11 [minor   ] verified=True | arXiv:1912.03303 (Nadler et al. 2020, MW Satellite Census II), Eq.(4) & Table 2
+  E12 [moderate] verified=True | Cross-suite mass-definition audit: 1812.02749, 1702.07355, 2602.22206, 2609.09267

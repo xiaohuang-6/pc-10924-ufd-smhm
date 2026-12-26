@@ -1,0 +1,19 @@
+model,source_arxiv,mass_def,param_type,a_smhm,b_smhm,a_scatter,b_scatter,sigma_M9,M1_log10,notes
+DarkLight_fiducial,2408.15214,M200c,linear_log_fit,1.76,-10.7,-0.227,2.59,0.547,,Table 1; Eq.(2) gives 0.547 dex at 1e9 (text line 249 prints 0.49; line 307 prints 0.55)
+DarkLight_poccALL,2408.15214,M200c,linear_log_fit,1.72,-10.3,-0.194,2.22,0.474,,Table 1; all halos occupied
+DarkLight_poccN18,2408.15214,M200c,linear_log_fit,1.73,-10.4,-0.202,2.30,0.482,,Table 1; Newton+18 occupation
+DarkLight_vmax20,2408.15214,M200c,linear_log_fit,1.76,-10.8,-0.235,2.66,0.545,,Table 1; v_max^post = 20 km/s
+DarkLight_vmax30,2408.15214,M200c,linear_log_fit,1.75,-10.7,-0.224,2.56,0.544,,Table 1; v_max^post = 30 km/s
+DarkLight_zquench3,2408.15214,M200c,linear_log_fit,1.57,-8.71,-0.217,2.45,0.497,,Table 1; z_quench = 3
+DarkLight_zquench5,2408.15214,M200c,linear_log_fit,1.91,-12.4,-0.240,2.77,0.610,,Table 1; z_quench = 5
+Munshi21_resolved,2101.05822,Mpeak_200c,broken_pl_low,2.00,,,-0.43,0.73,10.0,"Sec 2.1.1; sigma0=0.3 above M1=1e10, gamma=-0.43 below (0.3+0.43=0.73 at 1e9)"
+Munshi21_all_halos,2101.05822,Mpeak_200c,broken_pl_low,2.81,,,-0.39,0.69,10.0,"Sec 2.1.2; alpha=2.81(+0.12/-0.11), gamma=-0.39(+0.05/-0.06), sigma0=0.3 at M1=1e10"
+Munshi21_all_anchor11,2101.05822,Mpeak_200c,single_pl_grow,,,-0.21,,0.72,11.0,"Sec 2.1.3; re-anchored at M1=1e11 with sigma0=0.3 -> gamma=-0.21"
+GK17_sats_const,1603.04855,Mpeak_vir,alpha_of_sigma,0.14,0.14,1.79,,,"","Eq.(3): alpha = 0.14*sigma^2 + 0.14*sigma + 1.79"
+GK17_LF_const,1603.04855,Mpeak_vir,alpha_of_sigma,0.24,0.16,1.99,,,"","Eq.(4): alpha = 0.24*sigma^2 + 0.16*sigma + 1.99"
+GK17_sats_grow,1603.04855,Mpeak_vir,alpha_of_upsilon,0.25,-1.37,1.69,,,"","Eq.(5): alpha = 0.25*upsilon^2 - 1.37*upsilon + 1.69"
+GK17_LF_grow,1603.04855,Mpeak_vir,alpha_of_upsilon,0.47,-1.48,1.81,,,"","Eq.(6): alpha = 0.47*upsilon^2 - 1.48*upsilon + 1.81"
+Moster13_z0,1205.5807,M200c,double_pl,1.376,0.608,0.0351,,0.15,11.590,"Table 1: M10=11.590, N10=0.0351, beta10=1.376, gamma10=0.608 (extrapolated below 1e10)"
+Behroozi13_z0,1207.6105,Mvir_BN98,b13_z0,-1.412,3.508,0.316,-1.777,0.20,11.514,"fit.tex: log10(eps)=-1.777, log10(M1)=11.514, alpha=-1.412, delta=3.508, gamma=0.316 (extrapolated)"
+Behroozi19_ObsAllCen,1806.07893,Mpeak_vir,um_z0,1.957,0.386,-1.065,-1.435,0.20,12.081,"smhm_fits.tex Obs All Cen Excl: eps0=-1.435, M0=12.081, alpha0=1.957, beta0=0.474, delta0=0.386, gamma0=-1.065"
+Nadler20_MWsats,1912.03303,Vpeak_vir,census_95CI,,,,,,,"Table 1 95% CI: alpha in [-1.46,-1.39], sigma_M<0.19 dex at Vpeak, log10(M50) in [7.5,7.93], B in [0.3,2.1], sigma_gal<0.67 dex"
