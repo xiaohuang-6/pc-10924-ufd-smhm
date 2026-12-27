@@ -270,28 +270,103 @@ def run_all() -> dict[str, Any]:
         "paired_median_dlogMstar_weak_minus_strong": round(float(np.median(y_w[lum_s & lum_w] - y_s[lum_s & lum_w])), 4),
     }
 
-    # 2. EDGE1 & EDGE2 (2503.03813): strictly z=0 (18 halos EDGE2, 14 paired EDGE1-EDGE2)
+    # 2. EDGE1 & EDGE2 (2503.03813): strictly z=0 and ONE unmodified parent run per parent halo!
+    # Rey et al. (2025) Sec. 2.1 & Appendix A Table A1: 18 z=0 rows come from only 8 independent
+    # parent haloes (6 paired E1+E2: 1445, 1459, 600, 605, 624, 383; 2 E2-only: 339, 261) plus
+    # 10 genetically modified (GM) / stochastic re-runs of those same parents.
     edge_raw = load_csv("edge_2025_halos.csv")
     edge_z0 = [r for r in edge_raw if float(r["z_end"]) == 0.0]
-    m_e2 = np.array([math.log10(float(r["M200c_Msun"])) for r in edge_z0])
-    y_e2 = np.array([math.log10(float(r["Mstar_E2_Msun"])) for r in edge_z0])
-    paired = [r for r in edge_z0 if r["Mstar_E1_Msun"] != ""]
-    m_p = np.array([math.log10(float(r["M200c_Msun"])) for r in paired])
-    y_e1p = np.array([math.log10(float(r["Mstar_E1_Msun"])) for r in paired])
-    y_e2p = np.array([math.log10(float(r["Mstar_E2_Msun"])) for r in paired])
-    diff_e2_e1 = y_e2p - y_e1p
-    q_mask = m_p < math.log10(2.0e9)
+    edge_z0_parents = [r for r in edge_z0 if r["is_parent_run"] == "1"]
+    edge_z0_variants = [r for r in edge_z0 if r["is_parent_run"] == "0"]
+    assert len(edge_z0_parents) == 8 and len(edge_z0_variants) == 10
+
+    m_e2_par = np.array([math.log10(float(r["M200c_Msun"])) for r in edge_z0_parents])
+    y_e2_par = np.array([math.log10(float(r["Mstar_E2_Msun"])) for r in edge_z0_parents])
+    paired_par = [r for r in edge_z0_parents if r["Mstar_E1_Msun"] != ""]
+    m_p_par = np.array([math.log10(float(r["M200c_Msun"])) for r in paired_par])
+    y_e1_par = np.array([math.log10(float(r["Mstar_E1_Msun"])) for r in paired_par])
+    y_e2p_par = np.array([math.log10(float(r["Mstar_E2_Msun"])) for r in paired_par])
+    diff_par = y_e2p_par - y_e1_par
+    q_par = m_p_par < math.log10(2.0e9)
+
+    # Report GM / stochastic re-runs strictly separately as within-parent sensitivity shifts
+    parent_map = {r["parent_halo"]: r for r in edge_z0_parents}
+    variant_rows = []
+    d_e2_vs_parent = []
+    var_paired_diffs = []
+    var_paired_masses = []
+    for r in edge_z0_variants:
+        pr = parent_map[r["parent_halo"]]
+        dlog_m = math.log10(float(r["M200c_Msun"]) / float(pr["M200c_Msun"]))
+        dlog_e2 = math.log10(float(r["Mstar_E2_Msun"]) / float(pr["Mstar_E2_Msun"]))
+        dlog_e1 = (
+            round(math.log10(float(r["Mstar_E1_Msun"]) / float(pr["Mstar_E1_Msun"])), 4)
+            if r["Mstar_E1_Msun"] != "" and pr["Mstar_E1_Msun"] != ""
+            else None
+        )
+        e2_minus_e1 = (
+            round(math.log10(float(r["Mstar_E2_Msun"]) / float(r["Mstar_E1_Msun"])), 4)
+            if r["Mstar_E1_Msun"] != ""
+            else None
+        )
+        if e2_minus_e1 is not None:
+            var_paired_diffs.append(e2_minus_e1)
+            var_paired_masses.append(float(r["M200c_Msun"]))
+        d_e2_vs_parent.append(dlog_e2)
+        variant_rows.append({
+            "object": r["object"],
+            "parent_halo": r["parent_halo"],
+            "dlog10_M200c_vs_parent": round(dlog_m, 4),
+            "dlog10_Mstar_E1_vs_parent": dlog_e1,
+            "dlog10_Mstar_E2_vs_parent": round(dlog_e2, 4),
+            "dlog10_Mstar_E2_minus_E1": e2_minus_e1,
+        })
+    var_paired_diffs_arr = np.array(var_paired_diffs)
+    var_paired_masses_arr = np.array(var_paired_masses)
+
+    # Keep legacy all-18-row fit strictly for transparent revision-1 comparison (NOT used in meta-analysis!)
+    m_e2_all = np.array([math.log10(float(r["M200c_Msun"])) for r in edge_z0])
+    y_e2_all = np.array([math.log10(float(r["Mstar_E2_Msun"])) for r in edge_z0])
+    paired_all = [r for r in edge_z0 if r["Mstar_E1_Msun"] != ""]
+    m_p_all = np.array([math.log10(float(r["M200c_Msun"])) for r in paired_all])
+    y_e1_all = np.array([math.log10(float(r["Mstar_E1_Msun"])) for r in paired_all])
+
     results["edge_2025"] = {
-        "n_z0_edge2": len(edge_z0),
+        "n_z0_rows": len(edge_z0),
+        "n_z0_parent_halos": len(edge_z0_parents),
+        "n_z0_variants_excluded_from_fit": len(edge_z0_variants),
         "n_excluded_non_z0": len(edge_raw) - len(edge_z0),
-        "edge1_z0_all": fit_ols_line(m_p, y_e1p),
-        "edge2_z0_all": fit_ols_line(m_e2, y_e2),
-        "edge2_z0_Mle9p5": fit_ols_line(m_e2[m_e2 <= 9.5], y_e2[m_e2 <= 9.5]),
-        "paired_n": len(paired),
-        "paired_median_dlogMstar_E2_minus_E1_all": round(float(np.median(diff_e2_e1)), 4),
-        "paired_median_dlogMstar_E2_minus_E1_quenched_lt2e9": round(float(np.median(diff_e2_e1[q_mask])), 4),
-        "paired_median_dlogMstar_E2_minus_E1_gt2e9": round(float(np.median(diff_e2_e1[~q_mask])), 4),
-        "paired_n_quenched_lt2e9": int(np.sum(q_mask)),
+        "edge1_z0_parents": fit_ols_line(m_p_par, y_e1_par),
+        "edge2_z0_parents": fit_ols_line(m_e2_par, y_e2_par),
+        "paired_parents_n": len(paired_par),
+        "paired_parents_n_quenched_lt2e9": int(np.sum(q_par)),
+        "paired_median_dlogMstar_E2_minus_E1_parents_all": round(float(np.median(diff_par)), 4),
+        "paired_median_dlogMstar_E2_minus_E1_parents_quenched_lt2e9": round(float(np.median(diff_par[q_par])), 4),
+        "paired_median_dlogMstar_E2_minus_E1_parents_gt2e9": round(float(np.median(diff_par[~q_par])), 4),
+        "paired_parents_detail": [
+            {
+                "object": r["object"],
+                "M200c_Msun": float(r["M200c_Msun"]),
+                "dlog10_Mstar_E2_minus_E1": round(math.log10(float(r["Mstar_E2_Msun"]) / float(r["Mstar_E1_Msun"])), 4),
+            }
+            for r in paired_par
+        ],
+        "within_parent_gm_stochastic_shifts": {
+            "note": "Reported separately from the independent parent-halo OLS fits and meta-analysis (Rey et al. 2025, Sec. 2.1 & Table A1).",
+            "n_variants": len(edge_z0_variants),
+            "n_paired_variants_E1_E2": len(var_paired_diffs),
+            "dlog10_Mstar_E2_vs_parent_median": round(float(np.median(d_e2_vs_parent)), 4),
+            "dlog10_Mstar_E2_vs_parent_range": [round(float(np.min(d_e2_vs_parent)), 4), round(float(np.max(d_e2_vs_parent)), 4)],
+            "paired_variants_E2_minus_E1_median_all": round(float(np.median(var_paired_diffs_arr)), 4),
+            "paired_variants_E2_minus_E1_median_lt2e9": round(float(np.median(var_paired_diffs_arr[var_paired_masses_arr < 2.0e9])), 4),
+            "paired_variants_E2_minus_E1_median_gt2e9": round(float(np.median(var_paired_diffs_arr[var_paired_masses_arr >= 2.0e9])), 4),
+            "variants": variant_rows,
+        },
+        "legacy_all_18_z0_rows_not_independent": {
+            "note": "Pooled all-row fit retained solely for comparison with initial submission; NOT independent and NOT used in meta-analysis.",
+            "edge1_z0_all14": fit_ols_line(m_p_all, y_e1_all),
+            "edge2_z0_all18": fit_ols_line(m_e2_all, y_e2_all),
+        },
     }
 
     # 3. RIGEL 2026 (2609.09267): 8 isolated UFDs at z=0, explicit M200c
@@ -300,6 +375,28 @@ def run_all() -> dict[str, Any]:
     y_rig = np.array([math.log10(float(r["Mstar_Msun"])) for r in rigel_raw])
     m_re = np.array([math.log10(float(r["M200c_reion_Msun"])) for r in rigel_raw])
     z_re = np.array([float(r["z_reion"]) for r in rigel_raw])
+    rig_ols_z0 = fit_ols_line(m_rig, y_rig)
+    t95_df6 = float(stats.t.ppf(0.975, df=len(rigel_raw) - 2))
+    rig_ols_z0["slope_ci95_t6"] = [
+        round(rig_ols_z0["slope_alpha"] - t95_df6 * rig_ols_z0["se_slope"], 4),
+        round(rig_ols_z0["slope_alpha"] + t95_df6 * rig_ols_z0["se_slope"], 4),
+    ]
+    # External slope prior to shift RIGEL mean from log10(M200c)=8.8994 to anchor 9.0:
+    # Read DarkLight fiducial slope (Kim et al. 2024/2026, arXiv:2408.15214, Table 1: alpha=1.76)
+    # directly from data/published_smhm_models.csv (independent of the other 4 core suites), with
+    # conservative cross-model prior uncertainty sigma_alpha = 0.80 spanning DarkLight variants
+    # (1.57-1.91), Behroozi+19 (1.96), FIRE-2 W19hr (2.00), Moster+13 (2.38), Jeon+17 (2.71),
+    # Munshi+21 (2.81), and EDGE2 parents (2.86).
+    models_map = {r["model"]: r for r in load_csv("published_smhm_models.csv")}
+    alpha_dl = float(models_map["DarkLight_fiducial"]["a_smhm"])
+    sigma_alpha_prior = 0.80
+    dx_rig = 9.0 - float(np.mean(m_rig))
+    ybar_rig = float(np.mean(y_rig))
+    se_mean_rig = float(np.std(y_rig, ddof=1) / math.sqrt(len(y_rig)))
+    se_slope_contrib_rig = abs(dx_rig) * sigma_alpha_prior
+    b9_rig_prior = ybar_rig + alpha_dl * dx_rig
+    se_b9_rig_prior = math.sqrt(se_mean_rig ** 2 + se_slope_contrib_rig ** 2)
+
     # Linear regression log10 M* vs log10 M200_reion and bivariate (+ z_reion)
     X1 = np.column_stack([np.ones_like(m_re), m_re - 8.0])
     beta1 = np.linalg.lstsq(X1, y_rig, rcond=None)[0]
@@ -313,11 +410,26 @@ def run_all() -> dict[str, Any]:
         "n_halos": len(rigel_raw),
         "log10_M200c_mean": round(float(np.mean(m_rig)), 4),
         "log10_M200c_range": [round(float(np.min(m_rig)), 4), round(float(np.max(m_rig)), 4)],
+        "log10_M200c_span_dex": round(float(np.max(m_rig) - np.min(m_rig)), 4),
         "log10_Mstar_median": round(float(np.median(y_rig)), 4),
-        "log10_Mstar_mean": round(float(np.mean(y_rig)), 4),
+        "log10_Mstar_mean": round(ybar_rig, 4),
         "log10_Mstar_std_unbiased": round(float(np.std(y_rig, ddof=1)), 4),
         "log10_Mstar_IQR_half_sig_equiv": round(float((np.percentile(y_rig, 75) - np.percentile(y_rig, 25)) / 1.3489795), 4),
         "log10_Mstar_range_dex": round(float(np.max(y_rig) - np.min(y_rig)), 4),
+        "ols_vs_M200c_z0": rig_ols_z0,
+        "slope_shift_to_1e9": {
+            "anchor_log10M200c": 9.0,
+            "delta_log10M200c": round(dx_rig, 4),
+            "prior_source": "DarkLight_fiducial (Kim et al. 2024/2026, arXiv:2408.15214, Table 1); conservative cross-model sigma_alpha=0.80",
+            "alpha_prior": alpha_dl,
+            "sigma_alpha_prior": sigma_alpha_prior,
+            "unshifted_mean_log10Mstar": round(ybar_rig, 4),
+            "se_mean_only_dex": round(se_mean_rig, 4),
+            "slope_shift_dex": round(alpha_dl * dx_rig, 4),
+            "se_slope_contribution_dex": round(se_slope_contrib_rig, 4),
+            "shifted_log10Mstar_at_1e9": round(b9_rig_prior, 4),
+            "se_total_at_1e9_dex": round(se_b9_rig_prior, 4),
+        },
         "ols_vs_M200c_reion": {
             "intercept_at_1e8": round(float(beta1[0]), 4),
             "slope_dlogMstar_dlogMreion": round(float(beta1[1]), 4),
@@ -388,19 +500,20 @@ def run_all() -> dict[str, Any]:
         "note": "GEAR forms higher M_* (median ~5e5 Msun at 1e9 Msun) because it lacks RT/H2 suppression at the same scale as EDGE/FIRE-2/LYRA.",
     }
 
-    # 6. DerSimonian-Laird cross-suite meta-analysis at M_200c = 10^9 Msun (strictly z=0 isolated suites!)
-    # Use: LYRA-strong (M>=8.5), LYRA-weak (M>=8.5), EDGE1, EDGE2, RIGEL, FIRE-2 (W19hr), Jeon+17, GEAR (converted)
+    # 6. DerSimonian-Laird cross-suite meta-analysis at M_200c = 10^9 Msun (strictly z=0 isolated independent parents!)
+    # Use: LYRA-strong (M>=8.5), LYRA-weak (M>=8.5), EDGE1 (6 parents), EDGE2 (8 parents),
+    # RIGEL (DarkLight alpha=1.76 +/- 0.80), FIRE-2 (W19hr), Jeon+17, GEAR (converted)
     suite_defs = [
         ("LYRA25_strongLWB_Mge8p5", results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["b9_log10Mstar_at_1e9"],
          results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["se_b9_dex"]),
         ("LYRA25_weakLWB_Mge8p5", results["lyra_2025"]["weak_LWB_luminous_Mge8p5"]["b9_log10Mstar_at_1e9"],
          results["lyra_2025"]["weak_LWB_luminous_Mge8p5"]["se_b9_dex"]),
-        ("EDGE1_z0", results["edge_2025"]["edge1_z0_all"]["b9_log10Mstar_at_1e9"],
-         results["edge_2025"]["edge1_z0_all"]["se_b9_dex"]),
-        ("EDGE2_RHD_z0", results["edge_2025"]["edge2_z0_all"]["b9_log10Mstar_at_1e9"],
-         results["edge_2025"]["edge2_z0_all"]["se_b9_dex"]),
-        ("RIGEL26_z0", results["rigel_2026"]["log10_Mstar_mean"] - 1.8 * (results["rigel_2026"]["log10_M200c_mean"] - 9.0),
-         results["rigel_2026"]["log10_Mstar_std_unbiased"] / math.sqrt(8.0)),
+        ("EDGE1_z0_parents", results["edge_2025"]["edge1_z0_parents"]["b9_log10Mstar_at_1e9"],
+         results["edge_2025"]["edge1_z0_parents"]["se_b9_dex"]),
+        ("EDGE2_RHD_z0_parents", results["edge_2025"]["edge2_z0_parents"]["b9_log10Mstar_at_1e9"],
+         results["edge_2025"]["edge2_z0_parents"]["se_b9_dex"]),
+        ("RIGEL26_z0", results["rigel_2026"]["slope_shift_to_1e9"]["shifted_log10Mstar_at_1e9"],
+         results["rigel_2026"]["slope_shift_to_1e9"]["se_total_at_1e9_dex"]),
         ("FIRE2_W19hr_M200c", results["fire2"]["wheeler19_hr_iso_M200c"]["b9_log10Mstar_at_1e9"],
          results["fire2"]["wheeler19_hr_iso_M200c"]["se_b9_dex"]),
         ("Jeon17_M200c", results["jeon_2017"]["b9_log10Mstar_at_1e9"],
@@ -409,19 +522,79 @@ def run_all() -> dict[str, Any]:
          results["gear_2018"]["converted_M200c_Delta200"]["se_b9_dex"]),
     ]
     # Also compute core modern RHD/high-res subset (excluding GEAR18 which targets classical dSphs & lacks RT)
-    # and excluding duplicate LYRA physics choice (using LYRA-strong + EDGE2 + RIGEL + FIRE2-W19 + Jeon17)
+    # and excluding duplicate LYRA physics choice (using LYRA-strong + EDGE2 parents + RIGEL + FIRE2-W19 + Jeon17)
     vals_all = np.array([s[1] for s in suite_defs])
     ses_all = np.array([s[2] for s in suite_defs])
-    core_names = {"LYRA25_strongLWB_Mge8p5", "EDGE2_RHD_z0", "RIGEL26_z0", "FIRE2_W19hr_M200c", "Jeon17_M200c"}
+    core_names = {"LYRA25_strongLWB_Mge8p5", "EDGE2_RHD_z0_parents", "RIGEL26_z0", "FIRE2_W19hr_M200c", "Jeon17_M200c"}
     vals_core = np.array([s[1] for s in suite_defs if s[0] in core_names])
     ses_core = np.array([s[2] for s in suite_defs if s[0] in core_names])
+
+    # Pooled slope across the other 4 independent core suites (for RIGEL sensitivity comparison)
+    other4_slopes = np.array([
+        results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["slope_alpha"],
+        results["edge_2025"]["edge2_z0_parents"]["slope_alpha"],
+        results["fire2"]["wheeler19_hr_iso_M200c"]["slope_alpha"],
+        results["jeon_2017"]["slope_alpha"],
+    ])
+    other4_slope_ses = np.array([
+        results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["se_slope"],
+        results["edge_2025"]["edge2_z0_parents"]["se_slope"],
+        results["fire2"]["wheeler19_hr_iso_M200c"]["se_slope"],
+        results["jeon_2017"]["se_slope"],
+    ])
+    four_core_slopes_dl = dersimonian_laird(other4_slopes, other4_slope_ses)
+
+    # Full RIGEL slope sensitivity sweep on the 5-suite DerSimonian-Laird headline result
+    sens_cases = [
+        ("unshifted_alpha_0.00", 0.0, 0.0, None, None),
+        ("DarkLight_alpha_1.76_sig0.17", alpha_dl, 0.17, None, None),
+        ("DarkLight_alpha_1.76_sig0.80_primary", alpha_dl, sigma_alpha_prior, None, None),
+        ("legacy_alpha_1.80_no_slope_err", 1.80, 0.0, None, None),
+        ("alpha_2.00_sig0.80", 2.00, 0.80, None, None),
+        ("pooled_4core_alpha_DL", four_core_slopes_dl["mu_random_dex"], four_core_slopes_dl["se_random_dex"], None, None),
+        ("alpha_3.00_sig0.80", 3.00, 0.80, None, None),
+        ("direct_8halo_OLS", rig_ols_z0["slope_alpha"], rig_ols_z0["se_slope"],
+         rig_ols_z0["b9_log10Mstar_at_1e9"], rig_ols_z0["se_b9_dex"]),
+    ]
+    base_4_vals = [
+        results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["b9_log10Mstar_at_1e9"],
+        results["edge_2025"]["edge2_z0_parents"]["b9_log10Mstar_at_1e9"],
+        results["fire2"]["wheeler19_hr_iso_M200c"]["b9_log10Mstar_at_1e9"],
+        results["jeon_2017"]["b9_log10Mstar_at_1e9"],
+    ]
+    base_4_ses = [
+        results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["se_b9_dex"],
+        results["edge_2025"]["edge2_z0_parents"]["se_b9_dex"],
+        results["fire2"]["wheeler19_hr_iso_M200c"]["se_b9_dex"],
+        results["jeon_2017"]["se_b9_dex"],
+    ]
+    rig_sens = []
+    for cname, a_val, sa_val, b9_ov, se_ov in sens_cases:
+        rb9 = round(float(ybar_rig + a_val * dx_rig), 4) if b9_ov is None else b9_ov
+        rse = round(float(math.sqrt(se_mean_rig ** 2 + (dx_rig * sa_val) ** 2)), 4) if se_ov is None else se_ov
+        v5 = np.array(base_4_vals[:2] + [rb9] + base_4_vals[2:])
+        s5 = np.array(base_4_ses[:2] + [rse] + base_4_ses[2:])
+        dl5 = dersimonian_laird(v5, s5)
+        rig_sens.append({
+            "case": cname,
+            "alpha": round(float(a_val), 4),
+            "sigma_alpha": round(float(sa_val), 4),
+            "rigel_b9_log10Mstar": round(float(rb9), 4),
+            "rigel_se_dex": round(float(rse), 4),
+            "dl5_mu_random_dex": dl5["mu_random_dex"],
+            "dl5_se_random_dex": dl5["se_random_dex"],
+            "dl5_tau_between_suite_dex": dl5["tau_between_suite_dex"],
+            "dl5_Q_stat": dl5["Q_stat"],
+            "dl5_I2_percent": dl5["I2_percent"],
+        })
+    sens_mus = [x["dl5_mu_random_dex"] for x in rig_sens]
 
     # Within-suite intrinsic scatter summary (unbiased residual std / sample std)
     within_scatters = {
         "LYRA25_strongLWB_Mge8p5": results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["sigma_resid_unbiased_dex"],
         "LYRA25_weakLWB_Mge8p5": results["lyra_2025"]["weak_LWB_luminous_Mge8p5"]["sigma_resid_unbiased_dex"],
-        "EDGE1_z0": results["edge_2025"]["edge1_z0_all"]["sigma_resid_unbiased_dex"],
-        "EDGE2_RHD_z0": results["edge_2025"]["edge2_z0_all"]["sigma_resid_unbiased_dex"],
+        "EDGE1_z0_parents": results["edge_2025"]["edge1_z0_parents"]["sigma_resid_unbiased_dex"],
+        "EDGE2_RHD_z0_parents": results["edge_2025"]["edge2_z0_parents"]["sigma_resid_unbiased_dex"],
         "RIGEL26_z0": results["rigel_2026"]["log10_Mstar_std_unbiased"],
         "FIRE2_W19hr_M200c": results["fire2"]["wheeler19_hr_iso_M200c"]["sigma_resid_unbiased_dex"],
         "Jeon17_M200c": results["jeon_2017"]["sigma_resid_unbiased_dex"],
@@ -453,6 +626,12 @@ def run_all() -> dict[str, Any]:
         "suite_inputs": [{"suite": s[0], "log10Mstar_at_1e9": round(s[1], 4), "se_dex": round(s[2], 4)} for s in suite_defs],
         "DL_all_8_runs": dersimonian_laird(vals_all, ses_all),
         "DL_5_independent_highres_core": dersimonian_laird(vals_core, ses_core),
+        "four_other_core_slopes_DL": four_core_slopes_dl,
+        "rigel_slope_sensitivity_DL5": {
+            "summary_mu_range_dex": [round(min(sens_mus), 4), round(max(sens_mus), 4)],
+            "summary_mu_spread_dex": round(max(sens_mus) - min(sens_mus), 4),
+            "cases": rig_sens,
+        },
         "within_suite_sigma_dex": within_scatters,
         "core_within_suite_sigma_median_dex": round(float(np.median(ws_core)), 4),
         "core_within_suite_sigma_range_dex": [round(float(np.min(ws_core)), 4), round(float(np.max(ws_core)), 4)],
@@ -467,7 +646,7 @@ def run_all() -> dict[str, Any]:
         "halo_mass_for_1e5_Msun": {
             "DarkLight_fiducial_log10M200c": round((5.0 + 10.7) / 1.76, 4),
             "LYRA25_strongLWB_Mge8p5": round(9.0 + (5.0 - results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["b9_log10Mstar_at_1e9"]) / results["lyra_2025"]["strong_LWB_luminous_Mge8p5"]["slope_alpha"], 4),
-            "EDGE2_RHD_z0": round(9.0 + (5.0 - results["edge_2025"]["edge2_z0_all"]["b9_log10Mstar_at_1e9"]) / results["edge_2025"]["edge2_z0_all"]["slope_alpha"], 4),
+            "EDGE2_RHD_z0_parents": round(9.0 + (5.0 - results["edge_2025"]["edge2_z0_parents"]["b9_log10Mstar_at_1e9"]) / results["edge_2025"]["edge2_z0_parents"]["slope_alpha"], 4),
             "FIRE2_W19hr_M200c": round(9.0 + (5.0 - results["fire2"]["wheeler19_hr_iso_M200c"]["b9_log10Mstar_at_1e9"]) / results["fire2"]["wheeler19_hr_iso_M200c"]["slope_alpha"], 4),
             "Jeon17_M200c": round(9.0 + (5.0 - results["jeon_2017"]["b9_log10Mstar_at_1e9"]) / results["jeon_2017"]["slope_alpha"], 4),
         },

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""20/20 adversarial tamper suite for PC-10924.
+"""23/23 adversarial tamper suite for PC-10924.
 
 Each test applies a concrete physical, algebraic, statistical, or data-integrity
 mutation and confirms the verification invariants reject it.
@@ -64,12 +64,15 @@ def main() -> None:
         ("T13_edge_non_z0_mixed_in", lambda: syn["edge_2025"]["n_excluded_non_z0"] != 2),
         ("T14_sirius_z_note_missing", lambda: "1.2 Gyr" not in syn["sirius_2026_non_z0_excluded_from_meta"]["note"]),
         ("T15_fire2_satellites_not_excluded", lambda: syn["fire2"]["n_w19_sat_excluded"] != 2),
-        # T16-T20: Live CSV mutation & errata verification rejection
-        ("T16_errata_count_and_all_verified", lambda: not (err["count"] == 12 and err["all_verified"])),
+        # T16-T23: Live CSV mutation, errata/reclassification, parent-halo & slope-error rejection
+        ("T16_errata_count_and_all_verified", lambda: not (err["count"] == 11 and err["all_verified"] and "E12" not in [e["id"] for e in err["errata"]])),
         ("T17_mutate_lyra_duplicate_flag_in_tmpdir", lambda: _tamper_lyra_dup()),
         ("T18_mutate_gear_r12_unit_in_tmpdir", lambda: _tamper_gear_r12()),
         ("T19_mutate_darklight_sigma_text", lambda: abs(err["errata"][5]["eq2_sigma_at_1e9_dex"] - 0.49) < 0.01),
         ("T20_mutate_lyra_E1_binding_ratio", lambda: err["errata"][0]["f_ratio_exact_over_printed"] < 10.0),
+        ("T21_edge_variants_mixed_into_fit", lambda: syn["edge_2025"]["edge2_z0_parents"]["n"] != 8 or syn["edge_2025"]["edge1_z0_parents"]["n"] != 6 or syn["edge_2025"]["n_z0_variants_excluded_from_fit"] != 10),
+        ("T22_rigel_slope_uncertainty_omitted", lambda: syn["rigel_2026"]["slope_shift_to_1e9"]["se_total_at_1e9_dex"] <= syn["rigel_2026"]["slope_shift_to_1e9"]["se_mean_only_dex"]),
+        ("T23_sirius_h299_misclassified_as_erratum", lambda: "H299" in err["errata"][7]["issue"] or not err["non_errata_all_verified"] or err["non_errata_count"] != 2),
     ]
 
     passed = sum(must_fail(n, fn) for n, fn in tests)

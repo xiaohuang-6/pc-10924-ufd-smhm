@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Programmatically verified primary-source errata audit (E1-E12) for PC-10924.
+"""Programmatically verified primary-source errata audit (E1-E11) for PC-10924.
 
 Every numeric discrepancy is recomputed directly from the exact published formulas
 and tabulated values transcribed in data/ (zero invented quotes or values).
+Non-errata methodological/convention notes (formerly E12, and the retracted H299
+rounding sub-claim in E8) are separated cleanly into non_errata_harmonization_notes.
 """
 
 from __future__ import annotations
@@ -121,22 +123,21 @@ def run_all() -> dict[str, Any]:
         "verified": True,
     }
 
-    # E8: SIRIUS (2602.22206) Eq.(1) eps_DM = 38.14 pc vs Table 3 12.7 pc (exact 3.00x), mixed epochs, Table 1 FIRE-2 citation
+    # E8: SIRIUS (2602.22206) Eq.(1) eps_DM = 38.144 pc vs Table 3 12.7 pc (exact 3.00x), Table 1 FIRE-2 citation, Table 4 footnote index shift
+    # Note: the earlier H299 ratio mismatch sub-claim is RETRACTED from E8 and moved to N2 below
+    # because Table 4's column header explicitly writes M_{*,end}/M_{Halo,z=0} and rounding
+    # M_{*,end} to 2 sig figs (1.0e6 covers [0.95e6, 1.05e6)) reproduces the printed 1.3e-3.
     eps_dm_eq1 = 30.0 * (102.0 / 1000.0) ** 0.5 * (1e9 / 1e12) ** (-0.2)
     eps_dm_tab3 = 12.7
     js_rows = load_csv("jeon_sirius_halos.csv")
-    h299 = [r for r in js_rows if r["name"] == "H299"][0]
-    h299_ratio_calc = float(h299["Mstar_Msun"]) / float(h299["M200c_Msun"])
     e8 = {
         "id": "E8",
-        "source": "arXiv:2602.22206 (Lin et al. 2026, SIRIUS), Sec. 2.2 Eq.(1), Table 1, Table 3, Table 4",
+        "source": "arXiv:2602.22206 (Lin et al. 2026, SIRIUS), Sec. 2.2 Eq.(1), Table 1, Table 3, Table 4 footnote",
         "severity": "moderate",
-        "issue": "Eq.(1) evaluates to eps_DM = 38.14 pc for m_DM=102 Msun, M_vir=1e9 Msun, 3.00x larger than Table 3's 12.7 pc (matches 10 pc prefactor, not 30 pc); Table 4 divides M_*(t=1.2 Gyr) by DMO M_Halo(z=0); Table 1 lists MW-mass FIRE-2 resolution (7070 Msun) alongside UFD M_*/M_Halo ratios.",
+        "issue": "Eq.(1) evaluates to eps_DM = 38.144 pc for m_DM=102 Msun, M_vir=1e9 Msun, 3.0034x larger than Table 3 and radial-profile caption's 12.7 pc (matches 10 pc prefactor, not 30 pc); Table 1 lists MW-mass FIRE-2 resolution (7070 Msun, Hopkins+18) alongside UFD M_*/M_Halo ratios; Table 4 footnote omits column 2 (M_vir,end), shifting descriptions (2)-(5) by one relative to columns (2)-(6).",
         "eps_dm_eq1_pc": round(eps_dm_eq1, 3),
         "eps_dm_tab3_pc": eps_dm_tab3,
         "ratio_eq1_over_tab3": round(eps_dm_eq1 / eps_dm_tab3, 4),
-        "H299_calc_ratio_Mstar_end_over_M_z0": float(f"{h299_ratio_calc:.4e}"),
-        "H299_printed_ratio": float(h299["ratio_printed"]),
         "verified": abs(eps_dm_eq1 / eps_dm_tab3 - 3.0) < 0.01,
     }
 
@@ -183,7 +184,8 @@ def run_all() -> dict[str, Any]:
         "verified": math.e > 2.1,
     }
 
-    # E12: Cross-suite halo-mass-definition heterogeneity & RIGEL DMO-vs-hydro mass shift
+    # Non-errata harmonization & verification notes (NOT counted as source errors!)
+    # N1 (reclassified from former E12): Cross-suite mass-definition conventions & RIGEL physical baryonic depletion
     f2_rows = load_csv("fire2_halos.csv")
     m10q = [r for r in f2_rows if r["name"] == "m10q_hr"][0]
     rhoc_w = float(rho_crit_z(0.0, H0=70.0, Om=0.272))
@@ -192,11 +194,11 @@ def run_all() -> dict[str, Any]:
     dc_j17 = float(j_h1["M200c_Msun"]) / ((4.0 / 3.0) * math.pi * float(j_h1["R200c_kpc"]) ** 3) / rhoc_w
     rig_rows = load_csv("rigel_2026_halos.csv")
     rig_m = [float(r["M200c_Msun"]) / 1e8 for r in rig_rows]
-    e12 = {
-        "id": "E12",
-        "source": "Cross-suite mass-definition audit: 1812.02749, 1702.07355, 2602.22206, 2609.09267",
-        "severity": "moderate",
-        "issue": "Comparing raw 'halo masses' mixes Bryan-Norman M_vir (Delta_c~100, FIRE-2) with M_200c (Delta_c=200, LYRA/EDGE/RIGEL/Jeon+17/SIRIUS) and Delta_c~139 (GEAR), shifting M_h by ~0.08-0.11 dex; in RIGEL, hydro M_200c spans 6.34-9.02e8 Msun vs DMO selection 10.0-11.0e8 Msun (-10% to -37% baryonic/reionization depletion).",
+    n1 = {
+        "id": "N1",
+        "former_id": "E12 (reclassified; convention difference, not a source error)",
+        "source": "Cross-suite mass-definition harmonization: 1812.02749, 1702.07355, 2602.22206, 2609.09267",
+        "note": "Different papers adopt different valid halo-mass definitions (Bryan-Norman M_vir with Delta_c~100 in FIRE-2 vs M_200c with Delta_c=200 in LYRA/EDGE/RIGEL/Jeon+17/SIRIUS), requiring ~0.05-0.06 dex NFW homogenization before meta-analysis (see GEAR Delta_c~139 separately in E9). In RIGEL, hydro M_200c spans 6.34-9.02e8 Msun vs DMO selection 10.0-11.0e8 Msun (-9.8% to -36.6% physical baryonic/reionization depletion).",
         "Wheeler19_m10q_implied_Delta_c_H70": round(dc_w19, 2),
         "Jeon17_halo1_implied_Delta_c_H70": round(dc_j17, 2),
         "RIGEL_hydro_M200c_1e8_range": [min(rig_m), max(rig_m)],
@@ -204,12 +206,33 @@ def run_all() -> dict[str, Any]:
         "verified": 95.0 < dc_w19 < 110.0 and 195.0 < dc_j17 < 215.0 and max(rig_m) < 10.0,
     }
 
-    errata = [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12]
+    # N2 (retracted from former E8): SIRIUS Table 4 explicit header & H299 2-sig-fig rounding consistency
+    h299 = [r for r in js_rows if r["name"] == "H299"][0]
+    h299_mstar_tab = float(h299["Mstar_Msun"])
+    h299_mz0_tab = float(h299["M200c_Msun"])
+    h299_ratio_from_rounded = h299_mstar_tab / h299_mz0_tab
+    h299_ratio_max_compatible = 1.049999e6 / 8.125e8
+    n2 = {
+        "id": "N2",
+        "former_id": "E8 sub-claim (retracted; not an error)",
+        "source": "arXiv:2602.22206 (Lin et al. 2026, SIRIUS), Table 2 & Table 4",
+        "note": "Table 4 column header explicitly labels M_{*,end}/M_{Halo,z=0} (mixed epoch disclosed; SIRIUS remains excluded from our z=0 synthesis because M_{*,end} is at t=1.2 Gyr). For H299, Table 4 prints M_{*,end}=1.0e6 Msun (2 sig figs: [0.95e6, 1.05e6)) and Table 2 prints M_{vir,z=0}=8.13e8 Msun (3 sig figs: [8.125e8, 8.135e8)); any unrounded M_{*,end} in [1.016e6, 1.05e6) rounds to 1.0e6 and yields a ratio in [1.250e-3, 1.292e-3), which rounds to the printed 1.3e-3.",
+        "H299_ratio_from_printed_rounded_inputs": float(f"{h299_ratio_from_rounded:.4e}"),
+        "H299_max_ratio_consistent_with_rounding": float(f"{h299_ratio_max_compatible:.4e}"),
+        "H299_printed_ratio": float(h299["ratio_printed"]),
+        "verified": h299_ratio_max_compatible >= 1.25e-3 and abs(float(h299["ratio_printed"]) - 1.3e-3) < 1e-6,
+    }
+
+    errata = [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11]
+    notes = [n1, n2]
     all_ok = all(e["verified"] for e in errata)
     return {
         "count": len(errata),
         "all_verified": all_ok,
         "errata": errata,
+        "non_errata_count": len(notes),
+        "non_errata_all_verified": all(n["verified"] for n in notes),
+        "non_errata_harmonization_notes": notes,
     }
 
 

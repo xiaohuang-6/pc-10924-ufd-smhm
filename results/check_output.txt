@@ -34,21 +34,25 @@ PC-10924 VERIFICATION REPORT (partial result)
   LYRA25 strong (M>=8.5, n=13)     : b9=4.9327 +/- 0.2151, a=3.373, sig=0.6423, logM50=8.430
   LYRA25 weak   (M>=8.5, n=14)     : b9=5.3503 +/- 0.0793, a=1.192, sig=0.2379, logM50=7.016
   LYRA25 Tobit strong/weak alpha,s  : (3.509, 0.993) / (1.165, 0.319)
-  EDGE1 z=0 (n=14)                  : b9=4.7951 +/- 0.1613, a=2.357, sig=0.3021
-  EDGE2 RHD z=0 (n=18)              : b9=4.4711 +/- 0.2456, a=3.141, sig=0.4791
-  EDGE2-EDGE1 paired (<2e9 / >=2e9) : -0.1342 / +0.0848 dex
-  RIGEL26 z=0 (n= 8)                 : med=4.4370, std=0.6541, range=2.0032 dex, R2(M_re)=0.7978
+  EDGE1 z=0 parents (n= 6)          : b9=4.9099 +/- 0.1950, a=2.086, sig=0.2381
+  EDGE2 RHD z=0 parents (n= 8)      : b9=4.7261 +/- 0.2302, a=2.858, sig=0.2997 (10 GM/stoch excl.)
+  EDGE2-EDGE1 parents (<2e9/>=2e9)  : +0.0036 / +0.1584 dex (all 6: +0.1131)
+  EDGE2 within-parent GM/stoch (10) : med=-0.0605 dex [-1.3802, +0.6255]
+  EDGE2 legacy 18-row (not indep.)  : b9=4.4711, sig=0.4791 (NOT in meta)
+  RIGEL26 z=0 (n= 8)                 : raw_mean=4.6251 +/- 0.2312, med=4.4370, std=0.6541, R2(M_re)=0.7978
+  RIGEL26 shifted @1e9 (DL a=1.76)  : 4.8021 +/- 0.2449 (sa=0.80; direct OLS a=6.606 +/- 5.127)
   FIRE-2 W19hr M200c (n= 9)         : b9=3.9674 +/- 0.1988, a=2.003, sig=0.5806
   Jeon+17 M200c (n= 6)               : b9=4.1713 +/- 0.1626, a=2.713, sig=0.1732
   GEAR18 M200c conv (n=27)          : b9=6.0379 +/- 0.1292, a=2.272, sig=0.6236
   SIRIUS26 (t=1.2 Gyr, EXCLUDED)    : n=8, med=5.5570, std=0.7521, range=1.7570 dex
-  DL meta (all 8 runs)              : mu=4.8277 +/- 0.2487, tau_sys=0.6791 dex, I2=95.00%, Q=140.09 (p=0.000e+00)
-  DL meta (5 indep high-res core)   : mu=4.4555 +/- 0.1858, tau_sys=0.3581 dex, I2=75.02%, Q=16.01 (p=3.004e-03)
+  DL meta (all 8 runs, par. EDGE)   : mu=4.8719 +/- 0.2480, tau_sys=0.6759 dex, I2=94.74%, Q=133.05 (p=0.000e+00)
+  DL meta (5 indep high-res core)   : mu=4.5026 +/- 0.1932, tau_sys=0.3772 dex, I2=76.96%, Q=17.36 (p=1.645e-03)
+  DL5 RIGEL-slope sweep envelope    : [4.4692, 4.5273] (spread=0.0581 dex; 4-core pooled a=2.600 +/- 0.265)
   Core within-suite sigma med/range : 0.5806 dex [0.1732, 0.6541]
   DarkLight fid at 1e9 (Eq.1/Eq.2)  : log10M*=5.1400, sig=0.5470 dex
   Moster13 / Behroozi13 / UM19 @1e9 : 4.2825 / 5.8425 / 4.6165
 
-[PRIMARY-SOURCE ERRATA AUDIT: 12/12 VERIFIED=True]
+[PRIMARY-SOURCE ERRATA AUDIT: 11/11 VERIFIED=True]
   E1  [major   ] verified=True | arXiv:2511.21824 (Brown et al. 2025, LYRA UFDs), Sec. 4.2.2 Eqs.(3)-(5)
   E2  [moderate] verified=True | arXiv:2511.21824 (Brown et al. 2025), Sec. 4.1 Eq.(1)
   E3  [moderate] verified=True | arXiv:2511.21824 (Brown et al. 2025), Sec. 4.1 prose & Fig. 6 caption
@@ -56,8 +60,10 @@ PC-10924 VERIFICATION REPORT (partial result)
   E5  [moderate] verified=True | arXiv:2511.21824 (Brown et al. 2025), Appendix A Tables A1-A2 & prose
   E6  [moderate] verified=True | arXiv:2408.15214 (Kim et al. 2024/2026, DarkLight/EDGE), Sec. 4 Eq.(2), Table 1, Sec. 6
   E7  [moderate] verified=True | arXiv:2509.20444 (Kado-Fong et al. 2025, SAGAbg III), Sec. 3.4 Eq.(4), Sec. 4.1-4.2, Table 2
-  E8  [moderate] verified=True | arXiv:2602.22206 (Lin et al. 2026, SIRIUS), Sec. 2.2 Eq.(1), Table 1, Table 3, Table 4
+  E8  [moderate] verified=True | arXiv:2602.22206 (Lin et al. 2026, SIRIUS), Sec. 2.2 Eq.(1), Table 1, Table 3, Table 4 footnote
   E9  [moderate] verified=True | arXiv:1801.06222 (Revaz & Jablonka 2018, GEAR), Table 1
   E10 [minor   ] verified=True | arXiv:2101.05822 (Munshi et al. 2021, Marvel-ous & DC Justice League), Eq.(4) & Sec. 2.2
   E11 [minor   ] verified=True | arXiv:1912.03303 (Nadler et al. 2020, MW Satellite Census II), Eq.(4) & Table 2
-  E12 [moderate] verified=True | Cross-suite mass-definition audit: 1812.02749, 1702.07355, 2602.22206, 2609.09267
+[NON-ERRATA HARMONIZATION NOTES: 2/2 VERIFIED=True]
+  N1  [note    ] verified=True | Cross-suite mass-definition harmonization: 1812.02749, 1702.07355, 2602.22206, 2609.09267
+  N2  [note    ] verified=True | arXiv:2602.22206 (Lin et al. 2026, SIRIUS), Table 2 & Table 4

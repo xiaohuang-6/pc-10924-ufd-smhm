@@ -2,7 +2,7 @@
 """Master verification driver for PC-10924.
 
 Runs exact SymPy + 80-dps Arb theorems, cross-simulation statistical synthesis,
-and primary-source errata audit (E1-E12), writes deterministic outputs:
+and primary-source errata audit (E1-E11, plus 2 non-errata notes N1-N2), writes deterministic outputs:
   results/summary.json
   results/check_output.txt
 """
@@ -26,6 +26,11 @@ def build_summary() -> dict:
     synthesis = cross_sim_synthesis.run_all()
     errata = errata_audit.run_all()
     assert errata["all_verified"], "One or more errata verification checks failed!"
+    assert errata["count"] == 11, f"Expected 11 errata, got {errata['count']}"
+    assert errata["non_errata_count"] == 2 and errata["non_errata_all_verified"]
+    assert synthesis["edge_2025"]["n_z0_parent_halos"] == 8
+    assert synthesis["edge_2025"]["n_z0_variants_excluded_from_fit"] == 10
+    assert synthesis["rigel_2026"]["slope_shift_to_1e9"]["se_total_at_1e9_dex"] > synthesis["rigel_2026"]["slope_shift_to_1e9"]["se_mean_only_dex"]
     assert theorems["theorem1_jeans_virial_tidal"]["wolf_const_beta_pinch_residual"] == "0"
     assert theorems["theorem2_abundance_matching_and_bias"]["am_convolution_residual"] == "0"
     assert theorems["theorem2_abundance_matching_and_bias"]["bayes_inverse_log_residual"] == "0"
@@ -60,6 +65,9 @@ def format_check_output(s: dict) -> str:
     mc = syn["mcmc_degeneracy_demo"]
     err = s["errata_audit"]
 
+    rs = rig["slope_shift_to_1e9"]
+    sens = meta["rigel_slope_sensitivity_DL5"]
+    f4s = meta["four_other_core_slopes_DL"]
     lines = [
         "PC-10924 VERIFICATION REPORT (partial result)",
         "==============================================",
@@ -97,16 +105,20 @@ def format_check_output(s: dict) -> str:
         f"  LYRA25 strong (M>=8.5, n={lyr['strong_LWB_luminous_Mge8p5']['n']:2d})     : b9={lyr['strong_LWB_luminous_Mge8p5']['b9_log10Mstar_at_1e9']:.4f} +/- {lyr['strong_LWB_luminous_Mge8p5']['se_b9_dex']:.4f}, a={lyr['strong_LWB_luminous_Mge8p5']['slope_alpha']:.3f}, sig={lyr['strong_LWB_luminous_Mge8p5']['sigma_resid_unbiased_dex']:.4f}, logM50={lyr['strong_LWB_occupation']['log10_M50_Msun']:.3f}",
         f"  LYRA25 weak   (M>=8.5, n={lyr['weak_LWB_luminous_Mge8p5']['n']:2d})     : b9={lyr['weak_LWB_luminous_Mge8p5']['b9_log10Mstar_at_1e9']:.4f} +/- {lyr['weak_LWB_luminous_Mge8p5']['se_b9_dex']:.4f}, a={lyr['weak_LWB_luminous_Mge8p5']['slope_alpha']:.3f}, sig={lyr['weak_LWB_luminous_Mge8p5']['sigma_resid_unbiased_dex']:.4f}, logM50={lyr['weak_LWB_occupation']['log10_M50_Msun']:.3f}",
         f"  LYRA25 Tobit strong/weak alpha,s  : ({lyr['strong_LWB_tobit_all']['alpha_tobit']:.3f}, {lyr['strong_LWB_tobit_all']['sigma_tobit_dex']:.3f}) / ({lyr['weak_LWB_tobit_all']['alpha_tobit']:.3f}, {lyr['weak_LWB_tobit_all']['sigma_tobit_dex']:.3f})",
-        f"  EDGE1 z=0 (n={edg['edge1_z0_all']['n']:2d})                  : b9={edg['edge1_z0_all']['b9_log10Mstar_at_1e9']:.4f} +/- {edg['edge1_z0_all']['se_b9_dex']:.4f}, a={edg['edge1_z0_all']['slope_alpha']:.3f}, sig={edg['edge1_z0_all']['sigma_resid_unbiased_dex']:.4f}",
-        f"  EDGE2 RHD z=0 (n={edg['edge2_z0_all']['n']:2d})              : b9={edg['edge2_z0_all']['b9_log10Mstar_at_1e9']:.4f} +/- {edg['edge2_z0_all']['se_b9_dex']:.4f}, a={edg['edge2_z0_all']['slope_alpha']:.3f}, sig={edg['edge2_z0_all']['sigma_resid_unbiased_dex']:.4f}",
-        f"  EDGE2-EDGE1 paired (<2e9 / >=2e9) : {edg['paired_median_dlogMstar_E2_minus_E1_quenched_lt2e9']:+.4f} / {edg['paired_median_dlogMstar_E2_minus_E1_gt2e9']:+.4f} dex",
-        f"  RIGEL26 z=0 (n={rig['n_halos']:2d})                 : med={rig['log10_Mstar_median']:.4f}, std={rig['log10_Mstar_std_unbiased']:.4f}, range={rig['log10_Mstar_range_dex']:.4f} dex, R2(M_re)={rig['ols_vs_M200c_reion']['r_squared']:.4f}",
+        f"  EDGE1 z=0 parents (n={edg['edge1_z0_parents']['n']:2d})          : b9={edg['edge1_z0_parents']['b9_log10Mstar_at_1e9']:.4f} +/- {edg['edge1_z0_parents']['se_b9_dex']:.4f}, a={edg['edge1_z0_parents']['slope_alpha']:.3f}, sig={edg['edge1_z0_parents']['sigma_resid_unbiased_dex']:.4f}",
+        f"  EDGE2 RHD z=0 parents (n={edg['edge2_z0_parents']['n']:2d})      : b9={edg['edge2_z0_parents']['b9_log10Mstar_at_1e9']:.4f} +/- {edg['edge2_z0_parents']['se_b9_dex']:.4f}, a={edg['edge2_z0_parents']['slope_alpha']:.3f}, sig={edg['edge2_z0_parents']['sigma_resid_unbiased_dex']:.4f} (10 GM/stoch excl.)",
+        f"  EDGE2-EDGE1 parents (<2e9/>=2e9)  : {edg['paired_median_dlogMstar_E2_minus_E1_parents_quenched_lt2e9']:+.4f} / {edg['paired_median_dlogMstar_E2_minus_E1_parents_gt2e9']:+.4f} dex (all 6: {edg['paired_median_dlogMstar_E2_minus_E1_parents_all']:+.4f})",
+        f"  EDGE2 within-parent GM/stoch (10) : med={edg['within_parent_gm_stochastic_shifts']['dlog10_Mstar_E2_vs_parent_median']:+.4f} dex [{edg['within_parent_gm_stochastic_shifts']['dlog10_Mstar_E2_vs_parent_range'][0]:+.4f}, {edg['within_parent_gm_stochastic_shifts']['dlog10_Mstar_E2_vs_parent_range'][1]:+.4f}]",
+        f"  EDGE2 legacy 18-row (not indep.)  : b9={edg['legacy_all_18_z0_rows_not_independent']['edge2_z0_all18']['b9_log10Mstar_at_1e9']:.4f}, sig={edg['legacy_all_18_z0_rows_not_independent']['edge2_z0_all18']['sigma_resid_unbiased_dex']:.4f} (NOT in meta)",
+        f"  RIGEL26 z=0 (n={rig['n_halos']:2d})                 : raw_mean={rs['unshifted_mean_log10Mstar']:.4f} +/- {rs['se_mean_only_dex']:.4f}, med={rig['log10_Mstar_median']:.4f}, std={rig['log10_Mstar_std_unbiased']:.4f}, R2(M_re)={rig['ols_vs_M200c_reion']['r_squared']:.4f}",
+        f"  RIGEL26 shifted @1e9 (DL a={rs['alpha_prior']:.2f})  : {rs['shifted_log10Mstar_at_1e9']:.4f} +/- {rs['se_total_at_1e9_dex']:.4f} (sa={rs['sigma_alpha_prior']:.2f}; direct OLS a={rig['ols_vs_M200c_z0']['slope_alpha']:.3f} +/- {rig['ols_vs_M200c_z0']['se_slope']:.3f})",
         f"  FIRE-2 W19hr M200c (n={f2['wheeler19_hr_iso_M200c']['n']:2d})         : b9={f2['wheeler19_hr_iso_M200c']['b9_log10Mstar_at_1e9']:.4f} +/- {f2['wheeler19_hr_iso_M200c']['se_b9_dex']:.4f}, a={f2['wheeler19_hr_iso_M200c']['slope_alpha']:.3f}, sig={f2['wheeler19_hr_iso_M200c']['sigma_resid_unbiased_dex']:.4f}",
         f"  Jeon+17 M200c (n={j17['n']:2d})               : b9={j17['b9_log10Mstar_at_1e9']:.4f} +/- {j17['se_b9_dex']:.4f}, a={j17['slope_alpha']:.3f}, sig={j17['sigma_resid_unbiased_dex']:.4f}",
         f"  GEAR18 M200c conv (n={gr['converted_M200c_Delta200']['n']:2d})          : b9={gr['converted_M200c_Delta200']['b9_log10Mstar_at_1e9']:.4f} +/- {gr['converted_M200c_Delta200']['se_b9_dex']:.4f}, a={gr['converted_M200c_Delta200']['slope_alpha']:.3f}, sig={gr['converted_M200c_Delta200']['sigma_resid_unbiased_dex']:.4f}",
         f"  SIRIUS26 (t=1.2 Gyr, EXCLUDED)    : n={sir['n_halos']}, med={sir['log10_Mstar_end_median']:.4f}, std={sir['log10_Mstar_end_std_unbiased']:.4f}, range={sir['log10_Mstar_end_range_dex']:.4f} dex",
-        f"  DL meta (all 8 runs)              : mu={dl_all['mu_random_dex']:.4f} +/- {dl_all['se_random_dex']:.4f}, tau_sys={dl_all['tau_between_suite_dex']:.4f} dex, I2={dl_all['I2_percent']:.2f}%, Q={dl_all['Q_stat']:.2f} (p={dl_all['p_heterogeneity']:.3e})",
+        f"  DL meta (all 8 runs, par. EDGE)   : mu={dl_all['mu_random_dex']:.4f} +/- {dl_all['se_random_dex']:.4f}, tau_sys={dl_all['tau_between_suite_dex']:.4f} dex, I2={dl_all['I2_percent']:.2f}%, Q={dl_all['Q_stat']:.2f} (p={dl_all['p_heterogeneity']:.3e})",
         f"  DL meta (5 indep high-res core)   : mu={dl_core['mu_random_dex']:.4f} +/- {dl_core['se_random_dex']:.4f}, tau_sys={dl_core['tau_between_suite_dex']:.4f} dex, I2={dl_core['I2_percent']:.2f}%, Q={dl_core['Q_stat']:.2f} (p={dl_core['p_heterogeneity']:.3e})",
+        f"  DL5 RIGEL-slope sweep envelope    : [{sens['summary_mu_range_dex'][0]:.4f}, {sens['summary_mu_range_dex'][1]:.4f}] (spread={sens['summary_mu_spread_dex']:.4f} dex; 4-core pooled a={f4s['mu_random_dex']:.3f} +/- {f4s['se_random_dex']:.3f})",
         f"  Core within-suite sigma med/range : {meta['core_within_suite_sigma_median_dex']:.4f} dex [{meta['core_within_suite_sigma_range_dex'][0]:.4f}, {meta['core_within_suite_sigma_range_dex'][1]:.4f}]",
         f"  DarkLight fid at 1e9 (Eq.1/Eq.2)  : log10M*={meta['published_relations_at_1e9_Msun']['DarkLight_fiducial_log10Mstar']:.4f}, sig={meta['published_relations_at_1e9_Msun']['DarkLight_fiducial_sigma_eq2']:.4f} dex",
         f"  Moster13 / Behroozi13 / UM19 @1e9 : {meta['published_relations_at_1e9_Msun']['Moster13_extrap_log10Mstar']:.4f} / {meta['published_relations_at_1e9_Msun']['Behroozi13_extrap_log10Mstar']:.4f} / {meta['published_relations_at_1e9_Msun']['Behroozi19_UM_Cen_log10Mstar']:.4f}",
@@ -115,6 +127,9 @@ def format_check_output(s: dict) -> str:
     ]
     for e in err["errata"]:
         lines.append(f"  {e['id']:3s} [{e['severity']:8s}] verified={e['verified']} | {e['source']}")
+    lines.append(f"[NON-ERRATA HARMONIZATION NOTES: {err['non_errata_count']}/{err['non_errata_count']} VERIFIED={err['non_errata_all_verified']}]")
+    for n in err["non_errata_harmonization_notes"]:
+        lines.append(f"  {n['id']:3s} [note    ] verified={n['verified']} | {n['source']}")
     return "\n".join(lines) + "\n"
 
 
