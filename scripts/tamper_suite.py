@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""23/23 adversarial tamper suite for PC-10924.
+"""24/24 adversarial tamper suite for PC-10924.
 
 Each test applies a concrete physical, algebraic, statistical, or data-integrity
 mutation and confirms the verification invariants reject it.
@@ -73,6 +73,13 @@ def main() -> None:
         ("T21_edge_variants_mixed_into_fit", lambda: syn["edge_2025"]["edge2_z0_parents"]["n"] != 8 or syn["edge_2025"]["edge1_z0_parents"]["n"] != 6 or syn["edge_2025"]["n_z0_variants_excluded_from_fit"] != 10),
         ("T22_rigel_slope_uncertainty_omitted", lambda: syn["rigel_2026"]["slope_shift_to_1e9"]["se_total_at_1e9_dex"] <= syn["rigel_2026"]["slope_shift_to_1e9"]["se_mean_only_dex"]),
         ("T23_sirius_h299_misclassified_as_erratum", lambda: "H299" in err["errata"][7]["issue"] or not err["non_errata_all_verified"] or err["non_errata_count"] != 2),
+        ("T24_malmquist_median_conflated_with_mean", lambda: (
+            abs(t2["malmquist_truncation_table"]["u_+0.0"]["bias_median_in_sigma"] - t2["malmquist_truncation_table"]["u_+0.0"]["bias_mean_in_sigma"]) < 0.05
+            or abs(t2["malmquist_truncation_table"]["u_+0.0"]["bias_median_in_sigma"] - 0.79788) < 0.05
+            or abs(t2["malmquist_truncation_table"]["u_+1.0"]["bias_median_in_sigma"] - 1.52514) < 0.05
+            or abs(t2["malmquist_truncation_table"]["u_+0.0"]["bias_median_in_sigma"] - 0.67449) > 1e-4
+            or abs(t2["malmquist_truncation_table"]["u_+1.0"]["bias_median_in_sigma"] - 1.40961) > 1e-4
+        )),
     ]
 
     passed = sum(must_fail(n, fn) for n, fn in tests)

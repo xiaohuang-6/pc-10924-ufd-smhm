@@ -18,7 +18,8 @@ PC-10924 VERIFICATION REPORT (partial result)
   Bayes inverse log residual        : 0
   Eddington shift (sig=0.5,1.0,2.0) : -0.1295, -0.5181, -2.0723 dex
   SMF boost (sig=0.5,1.0,2.0)       : 1.144x, 1.711x, 8.561x
-  Malmquist bias u=0.0 (50% det)    : +0.7979*sig, sig_obs/sig=0.6028
+  Malmquist bias u=0.0 (50% det)    : mean=+0.7979*sig, med=+0.6745*sig, sig_obs/sig=0.6028
+  Malmquist bias u=+1.0 (15.9% det) : mean=+1.5251*sig, med=+1.4096*sig, sig_obs/sig=0.4462
   Growth sig_dm for DL 0.23->0.547  : 0.2820 dex
 
 [THEOREM 3: FISHER IDENTIFIABILITY & MCMC DEGENERACY]

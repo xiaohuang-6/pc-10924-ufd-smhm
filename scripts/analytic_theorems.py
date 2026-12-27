@@ -402,23 +402,41 @@ def theorem2_abundance_matching_and_bias() -> dict[str, Any]:
     dln_n_dln_M = sp.simplify(sp.diff(sp.log(expected_p), y_s))
     assert sp.diff(dln_n_dln_M, sig_p) == 0, "Constant scatter must not alter SMF slope!"
 
-    # Malmquist / left-truncation selection bias (truncated normal Mills ratio):
+    # Malmquist / left-truncation selection bias (truncated normal, Z >= u):
     # Y = log10 M_* | M_h ~ N(mu, sigma^2), observe only Y >= y_cut. Let u = (y_cut - mu) / sigma.
-    def trunc_norm_moments(u_val: float) -> tuple[float, float]:
+    # Mean shift   = inverse Mills ratio lambda(u) = phi(u) / (1 - Phi(u)).
+    # Median shift = Phi^{-1}((1 + Phi(u)) / 2), equivalently solving sf(m) = 0.5 * sf(u).
+    # Variance ratio (around the truncated mean) = 1 + u * lambda(u) - lambda(u)^2.
+    def trunc_norm_moments(u_val: float) -> tuple[float, float, float, float]:
         ua = ARB(str(u_val))
+        sqrt2 = ARB(2).sqrt()
         phi = (-ua ** 2 / 2).exp() / (2 * ARB.pi()).sqrt()
-        sf = ARB("0.5") * (1 - (ua / ARB(2).sqrt()).erf())
+        sf = ARB("0.5") * (1 - (ua / sqrt2).erf())
         lam = phi / sf
-        mean_shift = lam
         var_ratio = 1 + ua * lam - lam ** 2
-        return arb_to_float(mean_shift), arb_to_float(var_ratio)
+        # Bracket exact median m where sf(m) = 0.5 * sf(u) (strictly monotone decreasing sf)
+        sf_target = sf / 2
+        lo = ua if ua > 0 else ARB(0)
+        hi = lo + 5
+        assert ARB("0.5") * (1 - (hi / sqrt2).erf()) < sf_target
+        for _ in range(120):
+            mid = (lo + hi) / 2
+            if ARB("0.5") * (1 - (mid / sqrt2).erf()) > sf_target:
+                lo = mid
+            else:
+                hi = mid
+        med_shift = (lo + hi) / 2
+        sf_med = ARB("0.5") * (1 - (med_shift / sqrt2).erf())
+        assert abs(arb_to_float(sf_med / sf) - 0.5) < 1e-15
+        return arb_to_float(lam), arb_to_float(med_shift), arb_to_float(var_ratio), arb_to_float(sf)
 
     malmquist_table = {}
     for u_val in [-2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0]:
-        ms, vr = trunc_norm_moments(u_val)
+        mean_s, med_s, vr, sf_v = trunc_norm_moments(u_val)
         malmquist_table[f"u_{u_val:+.1f}"] = {
-            "f_detected": round(0.5 * math.erfc(u_val / math.sqrt(2.0)), 5),
-            "bias_median_in_sigma": round(ms, 5),
+            "f_detected": round(sf_v, 5),
+            "bias_mean_in_sigma": round(mean_s, 5),
+            "bias_median_in_sigma": round(med_s, 5),
             "obs_scatter_over_true": round(math.sqrt(max(0.0, vr)), 5),
         }
 

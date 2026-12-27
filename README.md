@@ -15,7 +15,7 @@ Direct first-principles investigation of the real open physics core of [PC-10924
   - `cross_sim_synthesis.py` — Mass-homogenized ($M_{200c}$, $z=0$) cross-simulation synthesis (parent-only EDGE1/EDGE2 + separate GM/stochastic shifts), Tobit left-censored LYRA fit, DerSimonian–Laird random-effects meta-analysis, RIGEL `DarkLight`-prior slope propagation and sensitivity sweep, RIGEL $M_{200c}^{\rm reion}$ regression, and 4-chain MCMC degeneracy demonstration.
   - `errata_audit.py` — Programmatic verifier for primary-source errata `E1`–`E11` plus non-errata harmonization notes `N1`–`N2`.
   - `verify_all.py` — Master driver writing deterministic `results/summary.json` and `results/check_output.txt`.
-  - `tamper_suite.py` — 23/23 adversarial mutation/invariant tamper checks.
+  - `tamper_suite.py` — 24/24 adversarial mutation/invariant tamper checks.
 - `results/` — Verified `check_output.txt` and `summary.json`.
 - `trace/` — Redacted `pc-trace/1` session trajectory (`events.jsonl`, `manifest.json`).
 - `manifest.json` — SHA-256 checksums for all tracked repository files (excluding `manifest.json`).
@@ -28,7 +28,7 @@ Direct first-principles investigation of the real open physics core of [PC-10924
 ```
 
 Requires Python 3.13+ with `numpy`, `scipy`, `sympy`, and `python-flint`. Expected tail output:
-- `TAMPER_TESTS_REJECTED=23/23`
+- `TAMPER_TESTS_REJECTED=24/24`
 - `PYC_COUNT=0`
 - `LEAK_HITS=0`
 - `VERIFY_SH_OK`

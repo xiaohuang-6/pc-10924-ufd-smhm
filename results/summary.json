@@ -1183,42 +1183,50 @@
       ],
       "malmquist_truncation_table": {
         "u_+0.0": {
-          "bias_median_in_sigma": 0.79788,
+          "bias_mean_in_sigma": 0.79788,
+          "bias_median_in_sigma": 0.67449,
           "f_detected": 0.5,
           "obs_scatter_over_true": 0.60281
         },
         "u_+0.5": {
-          "bias_median_in_sigma": 1.14108,
+          "bias_mean_in_sigma": 1.14108,
+          "bias_median_in_sigma": 1.0183,
           "f_detected": 0.30854,
           "obs_scatter_over_true": 0.51815
         },
         "u_+1.0": {
-          "bias_median_in_sigma": 1.52514,
+          "bias_mean_in_sigma": 1.52514,
+          "bias_median_in_sigma": 1.40961,
           "f_detected": 0.15866,
           "obs_scatter_over_true": 0.4462
         },
         "u_+1.5": {
-          "bias_median_in_sigma": 1.93868,
+          "bias_mean_in_sigma": 1.93868,
+          "bias_median_in_sigma": 1.83297,
           "f_detected": 0.06681,
           "obs_scatter_over_true": 0.38671
         },
         "u_+2.0": {
-          "bias_median_in_sigma": 2.37322,
+          "bias_mean_in_sigma": 2.37322,
+          "bias_median_in_sigma": 2.2776,
           "f_detected": 0.02275,
           "obs_scatter_over_true": 0.33805
         },
         "u_-0.5": {
-          "bias_median_in_sigma": 0.50916,
+          "bias_mean_in_sigma": 0.50916,
+          "bias_median_in_sigma": 0.39687,
           "f_detected": 0.69146,
           "obs_scatter_over_true": 0.69726
         },
         "u_-1.0": {
-          "bias_median_in_sigma": 0.2876,
+          "bias_mean_in_sigma": 0.2876,
+          "bias_median_in_sigma": 0.20017,
           "f_detected": 0.84134,
           "obs_scatter_over_true": 0.79353
         },
         "u_-2.0": {
-          "bias_median_in_sigma": 0.05525,
+          "bias_mean_in_sigma": 0.05525,
+          "bias_median_in_sigma": 0.02852,
           "f_detected": 0.97725,
           "obs_scatter_over_true": 0.94152
         }

@@ -2,7 +2,7 @@
 
 **Claim classification:** `partial result`  
 **Author:** Xiao Huang (Duke University, ORCID `0000-0002-8680-7029`)  
-**Reproducibility:** `./verify.sh` (deterministic single-core Python 3.13, `SymPy`, `python-flint` 80-dps Arb, `numpy`, `scipy`; `TAMPER_TESTS_REJECTED=23/23`, `PYC_COUNT=0`, `LEAK_HITS=0`, double-run byte-identical).
+**Reproducibility:** `./verify.sh` (deterministic single-core Python 3.13, `SymPy`, `python-flint` 80-dps Arb, `numpy`, `scipy`; `TAMPER_TESTS_REJECTED=24/24`, `PYC_COUNT=0`, `LEAK_HITS=0`, double-run byte-identical).
 
 ---
 
@@ -119,7 +119,7 @@ In base-10 dex units, $\Delta\langle\log_{10} M_h \mid M_*\rangle = -(\eta\ln 10
 | $2.0$ | $-2.07233$ | $8.5614\times$ | $1.00$ |
 
 - **Comparison to `Garrison-Kimmel+17` Eq. (3):** Holding fixed $n(>M_*)$ at $\Delta y = -5.0$ dex below the pivot ($\alpha_0 = 1.79$, $\eta = 0.9$) gives $\alpha(\sigma) = 1.79, 1.840, 1.978, 2.174, 2.407$ at $\sigma = 0, 0.5, 1.0, 1.5, 2.0$ dex, closely tracking `GK+17` Eq. (3) ($1.79, 1.895, 2.07, 2.315, 2.63$; residual $\le 0.22$ dex arising from curvature of the ELVIS subhalo mass function).
-- **Malmquist / left-truncation bias:** Observing only $Y \ge y_c$ with $u = (y_c - \mu)/\sigma$ shifts the sample mean up by $\sigma\lambda(u)$ and compresses observed scatter by $\sqrt{1 + u\lambda(u) - \lambda(u)^2}$, where $\lambda(u) = \phi(u)/[1-\Phi(u)]$. At $50\%$ detection ($u = 0$), median $M_*$ is biased high by **$+0.7979\,\sigma$** and observed scatter shrinks to **$0.6028\,\sigma$**; at $15.9\%$ detection ($u = +1.0$), bias is **$+1.5251\,\sigma$** and scatter shrinks to **$0.4462\,\sigma$**.
+- **Malmquist / left-truncation bias:** Observing only $Y \ge y_c$ with $u = (y_c - \mu)/\sigma$ shifts the truncated-normal **mean** up by $\sigma\lambda(u)$, shifts the **median** up by $\sigma\,\Phi^{-1}\!\left(\frac{1+\Phi(u)}{2}\right)$, and compresses the observed **standard deviation** (around the truncated mean) to $\sigma\sqrt{1 + u\lambda(u) - \lambda(u)^2}$, where $\lambda(u) = \phi(u)/[1-\Phi(u)]$ is the inverse Mills ratio. At $50\%$ detection ($u = 0$), the **mean** of $\log_{10} M_*$ shifts by **$+0.7979\,\sigma$**, the **median** shifts by **$+0.6745\,\sigma$** ($\Phi^{-1}(3/4)$), and observed scatter shrinks to **$0.6028\,\sigma$**; at $15.9\%$ detection ($u = +1.0$), the **mean** shifts by **$+1.5251\,\sigma$**, the **median** shifts by **$+1.4096\,\sigma$**, and observed scatter shrinks to **$0.4462\,\sigma$** (full table for $u \in [-2, +2]$ in `results/summary.json`).
 - **Post-reionization scatter growth:** If $M_*$ freezes at reionization ($\sigma_{\rm reion} = 0.23\,\mathrm{dex}$, `DarkLight`) while $\log_{10} M_{200c}(z=0) = \log_{10} M_{200c}(z_{\rm reion}) + \Delta m$ with $\mathrm{Var}(\Delta m \mid M_{200c,0}) = \sigma_g^2$, then (for uncorrelated residual $\epsilon_{\rm reion}$) $\sigma_{z=0}^2 = \sigma_{\rm reion}^2 + \alpha_{\rm reion}^2 \sigma_g^2$. Reproducing `DarkLight`'s $\sigma(10^9) = 0.547\,\mathrm{dex}$ ($\alpha = 1.76$) requires only **$\sigma_g = 0.2820\,\mathrm{dex}$** ($\approx 1.9\times$ halo growth diversity; $0.2458\,\mathrm{dex}$ for `0.49`, $0.3464\,\mathrm{dex}$ for `0.73` at $\alpha=2$).
 
 ---
